@@ -11,6 +11,21 @@
   height: 100%;
   transform: translateX(-50%) translateY(-50%);
 }
+.globeBackground {
+  position: absolute;
+  top: 12%;
+  right: -10%;
+  width: 864px;
+  height: 504px;
+  opacity: 0.1;
+
+  @media (max-width: $breakpoint) {
+    left: 22%;
+    transform: translate(-50%, 50%);
+    width: 600px;
+    height: 350px;
+  }
+}
 .cover {
   position: fixed;
   top: 50%;
