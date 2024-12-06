@@ -16,23 +16,22 @@ const queryClient = new QueryClient({
   }
 });
 
-getChains().then(chains => {
-  ReactDOM.render(
-    <BrowserRouter>
-      <RecoilRoot>
-        <QueryClientProvider client={queryClient}>
-          <ChainsProvider value={chains}>
-            <Routes>
-              <Route path="/*" element={<App />} />
-              <Route path=":network/*" element={<App />} />
-            </Routes>
-          </ChainsProvider>
-        </QueryClientProvider>
-      </RecoilRoot>
-    </BrowserRouter>,
-    document.getElementById("root")
-  );
-});
+const chains = getChains();
+ReactDOM.render(
+  <BrowserRouter>
+    <RecoilRoot>
+      <QueryClientProvider client={queryClient}>
+        <ChainsProvider value={chains}>
+          <Routes>
+            <Route path="/*" element={<App />} />
+            <Route path=":network/*" element={<App />} />
+          </Routes>
+        </ChainsProvider>
+      </QueryClientProvider>
+    </RecoilRoot>
+  </BrowserRouter>,
+  document.getElementById("root")
+);
 
 // If you want your app to work offline and load faster, you can change
 // unregister() to register() below. Note this comes with some pitfalls.

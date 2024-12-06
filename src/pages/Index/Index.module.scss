@@ -21,7 +21,7 @@
   height: auto;
   z-index: -99;
   transform: translateX(-50%) translateY(-50%);
-  background: rgba(8, 32, 128, 0.85);
+  background: rgb(13, 23, 63);
 }
 
 .background {
@@ -34,7 +34,6 @@
   height: auto;
   z-index: -100;
   transform: translateX(-50%) translateY(-50%);
-  background: #01040d url("../../images/terrafinder.jpg") no-repeat;
   background-size: cover;
   background-position: center;
 }
@@ -56,11 +55,11 @@
   margin-top: -130px;
   padding-bottom: 80px;
   > img {
-    width: 264px;
-    height: 34px;
+    width: auto;
+    height: 48px;
     @media (max-width: $breakpoint) {
-      width: 196px;
-      height: 25px;
+      width: auto;
+      height: 36px;
     }
   }
   @media (max-width: $breakpoint) {
