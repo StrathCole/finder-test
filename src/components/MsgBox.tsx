@@ -1,7 +1,7 @@
 import { useState } from "react";
 import c from "classnames/bind";
-import { AccAddress, ValAddress } from "@terra-money/terra.js";
-import { LogFinderActionResult } from "@terra-money/log-finder-ruleset";
+import { AccAddress, ValAddress } from "@terraclassic-community/terra.js";
+import { LogFinderActionResult } from "@terraclassic-community/log-finder-ruleset";
 import CoinComponent from "../components/Coin";
 import { sliceMsgType } from "../scripts/utility";
 import Action from "../pages/Tx/Action";

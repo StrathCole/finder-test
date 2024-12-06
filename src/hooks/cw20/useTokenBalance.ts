@@ -21,30 +21,19 @@ export type Tokens = Dictionary<Token>;
 // classic data type is { Result: string }
 // v2 data type is { contractQuery: { balance: string } }
 const parseResult = (
-  data: Dictionary<{ Result: string; contractQuery: { balance: string } }>,
-  isClassic?: boolean
+  data: Dictionary<{ Result: string; contractQuery: { balance: string } }>
 ) => {
   const removeEmptyObject = Object.fromEntries(
     Object.entries(data).filter(([_, value]) => value !== null)
   );
 
-  const result = isClassic
-    ? Object.entries(removeEmptyObject).reduce(
-        (acc, [token, { Result }]) => ({
-          ...acc,
-          [token]: JSON.parse(Result).balance
-        }),
-        {}
-      )
-    : Object.entries(removeEmptyObject).reduce(
-        (acc, [token, { contractQuery }]) => ({
-          ...acc,
-          [token]: contractQuery.balance
-        }),
-        {}
-      );
-
-  return result;
+  return Object.entries(removeEmptyObject).reduce(
+    (acc, [token, { contractQuery }]) => ({
+      ...acc,
+      [token]: contractQuery.balance || "0"
+    }),
+    {}
+  );
 };
 
 const useTokenBalance = (
@@ -65,21 +54,32 @@ const useTokenBalance = (
             cache: new InMemoryCache()
           });
 
-          const queries = alias(
-            Object.entries(whitelist).map(([key]) => ({
-              contract: key,
-              msg: { balance: { address } },
-              isClassic,
-              address
-            }))
-          );
+          const queries = [],
+            chunk_size = 49;
+          for (const i = Object.entries(whitelist); i.length; ) {
+            queries.push(
+              alias(
+                i.splice(0, chunk_size).map(([key]) => ({
+                  contract: key,
+                  msg: { balance: { address } },
+                  isClassic,
+                  address
+                }))
+              )
+            );
+          }
 
-          const { data } = await client.query({
-            query: queries,
-            errorPolicy: "ignore"
-          });
+          let results = {};
+          for (let x = 0; x < queries.length; x++) {
+            const { data } = await client.query({
+              query: queries[x],
+              errorPolicy: "ignore"
+            });
 
-          setResult(parseResult(data, isClassic));
+            Object.assign(results, data);
+          }
+
+          setResult(parseResult(results));
         } catch (error) {
           setResult({});
         }

@@ -1,0 +1,36 @@
+name: Deploy Terra Classic Finder
+on:
+  push:
+    branches:
+      - main
+jobs:
+  build:
+    runs-on: ubuntu-latest    
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v3
+    - name: Installing Node.js
+      uses: actions/setup-node@v1
+      with:
+        node-version: 16
+    - name: Installing dependencies
+      run: npm install
+    - name: Building project
+      run: npm run build
+    - name: Generate MD5 checksums
+      run: find build -type f -print0 | xargs -0 md5sum | sed "s/build/https:\/\/finder.terraclassic.community/g" | sed "s/index.html//g" > checksum.txt
+    - uses: actions/upload-artifact@v3
+      with:
+        name: MD5 Checksum File
+        path: checksum.txt
+    - name: Publish to Cloudflare Pages
+      uses: cloudflare/pages-action@v1
+      with:
+        apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        projectName: ${{ secrets.CLOUDFLARE_PROJECT_NAME }}
+        directory: ./build
+        gitHubToken: ${{ secrets.GITHUB_TOKEN }}

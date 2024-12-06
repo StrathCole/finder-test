@@ -1,4 +1,4 @@
-import { Validator } from "@terra-money/terra.js";
+import { Validator } from "@terraclassic-community/terra.js";
 
 interface TerraValidator extends Validator.Data {
   picture?: string;
