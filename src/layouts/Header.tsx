@@ -3,7 +3,7 @@ import s from "./Header.module.scss";
 import Search from "../components/Search";
 
 import { Link } from "react-router-dom";
-import logo from "../images/logo.png";
+import logo from "../images/logo-text.svg";
 import SelectOptions from "../components/SelectOptions";
 
 const Header = () => (

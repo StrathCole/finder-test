@@ -202,7 +202,7 @@ const getRow = (
       <Finder q="blocks" network={network} v={String(height)}>
         {String(height)}
       </Finder>
-      <span>({chainId})</span>
+      <span style={{ marginLeft: "3px" }}>({chainId})</span>
     </span>,
     <span className={s.amount}>
       {amountOut.length

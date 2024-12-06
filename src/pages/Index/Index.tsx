@@ -1,7 +1,7 @@
 import React from "react";
 import s from "./Index.module.scss";
 import Search from "../../components/Search";
-import logo from "../../images/logo.png";
+import logo from "../../images/logo-text.svg";
 import SelectOptions from "../../components/SelectOptions";
 
 const Index = () => (
