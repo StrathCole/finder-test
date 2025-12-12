@@ -7,6 +7,7 @@ import { useCurrentChain } from "../../contexts/ChainsContext";
 import { fromISOTime } from "../../scripts/utility";
 import NotFound from "../../components/NotFound";
 import WithFetch from "../../HOCs/WithFetch";
+import BlockEvents from "./BlockEvents";
 import s from "./Block.module.scss";
 
 const heightButton = (height: number) => (
@@ -65,6 +66,10 @@ const Block = () => {
                 </div>
               </div>
             </div>
+
+            {blockData.events && blockData.events.length > 0 && (
+              <BlockEvents events={blockData.events} />
+            )}
 
             <Txs txs={blockData.txs} />
           </>

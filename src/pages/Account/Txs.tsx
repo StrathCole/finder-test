@@ -5,7 +5,7 @@ import {
   getTxAmounts,
   createLogMatcherForAmounts
 } from "@terraclassic-community/log-finder-ruleset";
-import { TxInfo } from "@terraclassic-community/terra.js";
+import { TxInfo } from "@terra-money/terra.js";
 import Pagination from "../../components/Pagination";
 import FlexTable from "../../components/FlexTable";
 import Card from "../../components/Card";
@@ -85,6 +85,225 @@ const getAmount = (
   return [amountIn, amountOut];
 };
 
+interface BlockEventData {
+  type: string;
+  eventType: string;
+  height: string;
+  timestamp: string;
+  id: number;
+}
+
+// Component to fetch and display block event amounts
+const BlockEventAmounts = ({
+  height,
+  eventType,
+  address,
+  direction
+}: {
+  height: string;
+  eventType: string;
+  address: string;
+  direction: "in" | "out";
+}) => {
+  const [amounts, setAmounts] = useState<JSX.Element[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const url = useGetQueryURL(`/v1/blocks/${height}/events`);
+  // Normalize eventType to lowercase for API query (e.g., "End_block" -> "end_block")
+  const scope = eventType.toLowerCase();
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchEvents = async () => {
+      try {
+        const response = await fetch(
+          `${url}?account=${address}&scope=${scope}`
+        );
+        if (!response.ok || cancelled) return;
+        const data = await response.json();
+        if (cancelled) return;
+
+        const parsedAmounts: JSX.Element[] = [];
+        // API returns { events: [...], height: number }
+        const eventList = Array.isArray(data?.events) ? data.events : [];
+
+        eventList.forEach((event: BlockEvent) => {
+          // Use coin_spent/coin_received as they are universal for all coin movements
+          if (event.type !== "coin_spent" && event.type !== "coin_received")
+            return;
+
+          const attrs = event.attributes.reduce((acc, attr) => {
+            if (attr.key && attr.value) acc[attr.key] = attr.value;
+            return acc;
+          }, {} as Record<string, string>);
+
+          const amount = attrs.amount;
+          if (!amount) return;
+
+          amount.split(",").forEach(coinStr => {
+            const coin = splitCoinData(coinStr.trim());
+            if (!coin) return;
+
+            const isInflow =
+              event.type === "coin_received" && attrs.receiver === address;
+            const isOutflow =
+              event.type === "coin_spent" && attrs.spender === address;
+
+            if (
+              (direction === "in" && isInflow) ||
+              (direction === "out" && isOutflow)
+            ) {
+              parsedAmounts.push(
+                <Coin
+                  amount={coin.amount}
+                  denom={coin.denom}
+                  key={`${coin.denom}-${coin.amount}-${parsedAmounts.length}`}
+                />
+              );
+            }
+          });
+        });
+
+        setAmounts(parsedAmounts.slice(0, 3));
+        setLoaded(true);
+      } catch {
+        setLoaded(true);
+      }
+    };
+
+    fetchEvents();
+    return () => {
+      cancelled = true;
+    };
+  }, [url, address, scope, direction]);
+
+  if (!loaded) return <span>...</span>;
+  if (amounts.length === 0) return <span>-</span>;
+
+  return (
+    <>
+      {amounts.map((amount, index) => (
+        <span key={index}>
+          {direction === "out" ? "-" : "+"}
+          {amount}
+        </span>
+      ))}
+    </>
+  );
+};
+
+// Format block event type to nice display name (e.g., "burn" -> "Burn", "complete_unbonding" -> "CompleteUnbonding")
+const formatBlockEventType = (eventType: string): string => {
+  return eventType
+    .split("_")
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join("");
+};
+
+// Component to fetch and display the action type (e.g., burn, complete_unbonding)
+const BlockEventAction = ({
+  height,
+  eventType,
+  address
+}: {
+  height: string;
+  eventType: string;
+  address: string;
+}) => {
+  const [action, setAction] = useState<string>(formatBlockEventType(eventType));
+  const url = useGetQueryURL(`/v1/blocks/${height}/events`);
+  const scope = eventType.toLowerCase();
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchEvents = async () => {
+      try {
+        const response = await fetch(
+          `${url}?account=${address}&scope=${scope}`
+        );
+        if (!response.ok || cancelled) return;
+        const data = await response.json();
+        if (cancelled) return;
+
+        const eventList = Array.isArray(data?.events) ? data.events : [];
+
+        // Find descriptive event types (skip coin_spent, coin_received, transfer, message)
+        const skipTypes = [
+          "coin_spent",
+          "coin_received",
+          "transfer",
+          "message"
+        ];
+        const descriptiveEvent = eventList.find(
+          (event: BlockEvent) => !skipTypes.includes(event.type)
+        );
+
+        if (descriptiveEvent) {
+          setAction(formatBlockEventType(descriptiveEvent.type));
+        }
+      } catch {
+        // Keep default eventType
+      }
+    };
+
+    fetchEvents();
+    return () => {
+      cancelled = true;
+    };
+  }, [url, address, scope, eventType]);
+
+  return <span className="type">{action}</span>;
+};
+
+const getBlockEventRow = (
+  event: BlockEventData,
+  network: string,
+  address: string
+) => {
+  const { eventType, height, timestamp } = event;
+
+  return [
+    <span>
+      <div className={s.wrapper}>
+        <Finder q="blocks" network={network} v={height}>
+          {`Block #${height}`}
+        </Finder>
+        <Icon name="event" className={s.blockEventIcon} />
+      </div>
+    </span>,
+    <BlockEventAction
+      height={height}
+      eventType={eventType}
+      address={address}
+    />,
+    <span>
+      <Finder q="blocks" network={network} v={height}>
+        {height}
+      </Finder>
+    </span>,
+    <span className={s.amount}>
+      <BlockEventAmounts
+        height={height}
+        eventType={eventType}
+        address={address}
+        direction="out"
+      />
+    </span>,
+    <span className={s.amount}>
+      <BlockEventAmounts
+        height={height}
+        eventType={eventType}
+        address={address}
+        direction="in"
+      />
+    </span>,
+    <span>{fromISOTime(timestamp)}</span>,
+    <span>-</span>,
+    <span>-</span>
+  ];
+};
+
 const Txs = ({ address }: { address: string }) => {
   const { chainID } = useCurrentChain();
   const [offset, setOffset] = useState<number>(0);
@@ -108,6 +327,10 @@ const Txs = ({ address }: { address: string }) => {
   useEffect(() => {
     if (data?.txs) {
       const txRow = data.txs.map((tx: any) => {
+        // Handle block events differently
+        if (tx.type === "block_event") {
+          return getBlockEventRow(tx, chainID, address);
+        }
         const txData: TxResponse = transformTx(tx, chainID);
         const matchedLogs = getTxAmounts(
           JSON.stringify(txData),

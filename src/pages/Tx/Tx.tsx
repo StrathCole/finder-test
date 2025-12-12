@@ -7,7 +7,7 @@ import {
   getTxAllCanonicalMsgs,
   createLogMatcherForActions
 } from "@terraclassic-community/log-finder-ruleset";
-import { TxInfo } from "@terraclassic-community/terra.js";
+import { TxInfo } from "@terra-money/terra.js";
 import { formatDistanceToNowStrict } from "date-fns";
 import apiClient from "../../apiClient";
 import Finder from "../../components/Finder";

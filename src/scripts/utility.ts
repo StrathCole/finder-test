@@ -4,7 +4,7 @@ import isBase64 from "is-base64";
 import { Dictionary } from "ramda";
 import { countries, Country } from "countries-list";
 import { filter } from "lodash";
-import { Coin, Coins } from "@terraclassic-community/terra.js";
+import { Coin, Coins } from "@terra-money/terra.js";
 import { isDenomIBC } from "@terra-money/terra-utils";
 import { isInteger } from "./math";
 import { isTnsName } from "../libs/tns";

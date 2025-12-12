@@ -8,6 +8,17 @@ interface BlockHeader {
   };
 }
 
+interface BlockEventAttributes {
+  key: string;
+  value?: string;
+}
+
+interface BlockEvent {
+  type: string;
+  stage: string;
+  attributes: BlockEventAttributes[];
+}
+
 interface Block {
   chainId: string;
   height: number;
@@ -17,4 +28,5 @@ interface Block {
     operatorAddress: string;
   };
   txs: TxResponse[];
+  events?: BlockEvent[];
 }

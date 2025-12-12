@@ -1,0 +1,103 @@
+@import "../../styles/variables.scss";
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.toggleButton {
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+  font-size: 14px;
+  color: $link;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+
+  &:hover {
+    opacity: 0.8;
+  }
+}
+
+.eventsContainer {
+  padding: 10px 0;
+}
+
+.stageSection {
+  margin-bottom: 25px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.stageName {
+  font-size: 16px;
+  font-weight: 600;
+  color: $link;
+  margin-bottom: 15px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid $line;
+  text-transform: capitalize;
+}
+
+.eventBox {
+  border: 1px solid $line;
+  border-radius: 5px;
+  margin-bottom: 12px;
+  overflow: hidden;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.eventType {
+  font-size: 14px;
+  font-weight: 500;
+  padding: 12px 15px;
+  background-color: rgba(84, 147, 247, 0.05);
+  margin: 0;
+  border-bottom: 1px solid $line;
+}
+
+.attributes {
+  width: 100%;
+  border-collapse: collapse;
+
+  tr {
+    border-bottom: 1px solid $line;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  th,
+  td {
+    padding: 10px 15px;
+    text-align: left;
+    vertical-align: top;
+  }
+}
+
+.attrKey {
+  width: 180px;
+  font-weight: 500;
+  font-size: 13px;
+  color: #666;
+
+  @media (max-width: $breakpoint) {
+    width: 120px;
+  }
+}
+
+.attrValue {
+  font-size: 13px;
+  word-break: break-all;
+  white-space: pre-wrap;
+}

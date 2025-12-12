@@ -1,5 +1,5 @@
 import c from "classnames";
-import { AccAddress } from "@terraclassic-community/terra.js";
+import { AccAddress } from "@terra-money/terra.js";
 import {
   ContractList,
   TokenList,

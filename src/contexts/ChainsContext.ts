@@ -6,7 +6,7 @@ export const getChains = () =>
     classic: {
       name: "classic",
       chainID: "columbus-5",
-      lcd: "https://terra-classic-fcd.publicnode.com",
+      lcd: "https://idx.galacticshift.io",
       //"api": "https://columbus-api.terra.dev",
       //"mantle": "https://columbus-mantle.terra.dev",
       walletconnectID: 2
